@@ -1,0 +1,17 @@
+{
+  "name": "prayer-works",
+  "version": "1.0.0",
+  "description": "Prayer Works - Anonymous Prayer Request and Support Hub",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve . -l 3000"
+  },
+  "keywords": [
+    "prayer",
+    "support",
+    "anonymous",
+    "community"
+  ],
+  "author": "Rieghardt",
+  "license": "MIT"
+}

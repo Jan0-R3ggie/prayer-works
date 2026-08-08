@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Share Request & Dashboard - Prayer Works</title>
+  <link rel="stylesheet" href="style.css">
+  <meta name="description" content="Share an anonymous prayer request, track how many times it was prayed for in real-time, and post praise reports when answered.">
+</head>
+<body>
+
+  <!-- Injected shared navigation header -->
+  <header></header>
+
+  <main>
+    <!-- Hero Header -->
+    <section class="hero">
+      <h1>My Prayer Space</h1>
+      <p>Share your burdens anonymously and watch as the community stands in agreement with you.</p>
+      <div class="divider"></div>
+    </section>
+
+    <!-- Requester Layout: Submit Form & Settings (Left) + Dashboard (Right) -->
+    <div class="form-layout">
+      
+      <!-- Left Column: Form & Settings -->
+      <div>
+        
+        <!-- Submit Request Card -->
+        <section class="requester-card">
+          <h2 class="requester-card-title">
+            <svg viewBox="0 0 24 24" style="width: 1.6rem; height: 1.6rem; fill: var(--accent-gold);">
+              <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+            </svg>
+            Share a Request
+          </h2>
+
+          <form id="prayer-form">
+            <!-- Text area -->
+            <div class="form-group">
+              <label for="prayer-text" class="form-label">What is on your heart?</label>
+              <textarea id="prayer-text" class="form-textarea" placeholder="Describe what you would like prayer or support for. Please do not share names or personal identifying details to remain completely anonymous..." maxlength="300" required></textarea>
+              <div class="textarea-footer">
+                <span>Remain anonymous</span>
+                <span id="char-count">0 / 300</span>
+              </div>
+            </div>
+
+            <!-- Categories -->
+            <div class="form-group">
+              <label class="form-label">Category</label>
+              <div class="form-tags-grid">
+                
+                <input type="radio" id="cat-healing" name="category" value="Comfort & Healing" class="tag-option" checked>
+                <label for="cat-healing" class="tag-label">Healing</label>
+
+                <input type="radio" id="cat-strength" name="category" value="Hope & Strength" class="tag-option">
+                <label for="cat-strength" class="tag-label">Strength</label>
+
+                <input type="radio" id="cat-guidance" name="category" value="Wisdom & Guidance" class="tag-option">
+                <label for="cat-guidance" class="tag-label">Guidance</label>
+
+                <input type="radio" id="cat-family" name="category" value="Relationships & Family" class="tag-option">
+                <label for="cat-family" class="tag-label">Family</label>
+
+                <input type="radio" id="cat-peace" name="category" value="Inner Peace" class="tag-option">
+                <label for="cat-peace" class="tag-label">Peace</label>
+
+                <input type="radio" id="cat-thanks" name="category" value="Gratitude & Thanksgiving" class="tag-option">
+                <label for="cat-thanks" class="tag-label">Gratitude</label>
+
+                <input type="radio" id="cat-grief" name="category" value="Grief & Loss" class="tag-option">
+                <label for="cat-grief" class="tag-label">Grief & Loss</label>
+
+                <input type="radio" id="cat-other" name="category" value="General Support" class="tag-option">
+                <label for="cat-other" class="tag-label">Support</label>
+                
+              </div>
+            </div>
+
+            <!-- Submit -->
+            <button type="submit" class="btn-primary">Submit Prayer Request</button>
+          </form>
+
+          <!-- Security Banner -->
+          <div class="security-banner">
+            <svg class="shield-icon" viewBox="0 0 24 24">
+              <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+            </svg>
+            <div>
+              <strong>Completely Anonymous</strong><br>
+              We do not track accounts, emails, or IPs. Your request is saved inside your browser so you can monitor prayers from this device.
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings & Simulation Controls -->
+        <section class="settings-card">
+          <h3 class="filter-title" style="margin-bottom: 1rem;">Preferences & Testing Panel</h3>
+          
+          <!-- Web Browser Notification Toggle -->
+          <div class="settings-row">
+            <div class="settings-meta">
+              <h4>System Notifications</h4>
+              <p>Receive desktop alerts when someone prays for you</p>
+            </div>
+            <label class="toggle-container" style="padding: 0;">
+              <input type="checkbox" id="sys-notif-toggle" class="toggle-input">
+              <div class="toggle-switch"></div>
+            </label>
+          </div>
+
+          <!-- Live Simulator Switch -->
+          <div class="settings-row">
+            <div class="settings-meta">
+              <h4>Community Simulator</h4>
+              <p>Simulate anonymous visitors praying for requests</p>
+            </div>
+            <label class="toggle-container" style="padding: 0;">
+              <input type="checkbox" id="sim-toggle" class="toggle-input">
+              <div class="toggle-switch"></div>
+            </label>
+          </div>
+
+          <!-- Simulator Speed Selection -->
+          <div class="settings-row">
+            <div class="settings-meta">
+              <h4>Simulator Interval Speed</h4>
+              <p>How often simulated prayers occur</p>
+            </div>
+            <select id="sim-speed" class="select-sm">
+              <option value="fast">Fast (8 seconds)</option>
+              <option value="medium">Medium (20 seconds)</option>
+              <option value="slow">Slow (45 seconds)</option>
+            </select>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right Column: My Requests Dashboard -->
+      <section>
+        <div class="requester-card" style="height: 100%;">
+          <h2 class="dashboard-title">My Sent Requests</h2>
+          <div class="dashboard-list" id="dashboard-list">
+            <!-- Dynamically populated via JS -->
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Praise Report Modal overlay -->
+  <div class="modal-overlay" id="praise-modal">
+    <div class="modal-content">
+      <button class="modal-close-btn" id="close-modal-btn">&times;</button>
+      <h3 class="modal-title">Answered Prayer</h3>
+      <p class="modal-descr">Share how your request was answered! Your praise report will be shared publicly to encourage others on the wall.</p>
+      
+      <form id="praise-form">
+        <input type="hidden" id="praise-req-id">
+        <div class="form-group">
+          <label for="praise-text" class="form-label">Your Story / Update</label>
+          <textarea id="praise-text" class="form-textarea" style="height: 120px;" placeholder="Tell the community how your prayer was answered..." required></textarea>
+        </div>
+        <div class="modal-buttons">
+          <button type="button" class="btn-secondary" id="cancel-modal-btn">Cancel</button>
+          <button type="submit" class="btn-primary">Post Praise Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Shared Footer -->
+  <footer>
+    <div class="footer-logo">
+      <span>Prayer Works</span>
+    </div>
+    <p>&copy; 2026 Prayer Works. Dedicated to supporting and uplifting one another anonymously.</p>
+    <div class="footer-privacy">
+      <strong>Privacy & POPIA Compliance:</strong> Prayer Works values your privacy. This application does not collect, track, or share any personal identifier information (such as names, emails, or IP addresses). All requests are stored locally inside your browser's storage. To comply with the Protection of Personal Information Act (POPIA), please do not include any personal details or identify individuals in your prayer submissions.
+    </div>
+  </footer>
+
+  <!-- Load script files -->
+  <script src="app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Hydrate shared header navigation
+      injectSharedHeader('requester');
+
+      // DOM Elements
+      const prayerForm = document.getElementById('prayer-form');
+      const prayerText = document.getElementById('prayer-text');
+      const charCount = document.getElementById('char-count');
+      const dashboardList = document.getElementById('dashboard-list');
+
+      // Settings DOM Elements
+      const sysNotifToggle = document.getElementById('sys-notif-toggle');
+      const simToggle = document.getElementById('sim-toggle');
+      const simSpeed = document.getElementById('sim-speed');
+
+      // Modal DOM Elements
+      const praiseModal = document.getElementById('praise-modal');
+      const closeModelBtn = document.getElementById('close-modal-btn');
+      const cancelModalBtn = document.getElementById('cancel-modal-btn');
+      const praiseForm = document.getElementById('praise-form');
+      const praiseReqId = document.getElementById('praise-req-id');
+      const praiseText = document.getElementById('praise-text');
+
+      // Character count tracker
+      prayerText.addEventListener('input', (e) => {
+        const len = e.target.value.length;
+        charCount.innerText = `${len} / 300`;
+      });
+
+      // 2. Submit new request
+      prayerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = prayerText.value;
+        const selectedCategory = document.querySelector('input[name="category"]:checked').value;
+
+        addRequest(text, selectedCategory);
+
+        // Reset form
+        prayerForm.reset();
+        charCount.innerText = '0 / 300';
+        
+        // Render dashboard
+        renderDashboard();
+      });
+
+      // 3. Render Dashboard Items
+      function renderDashboard() {
+        const allRequests = getRequests();
+        const userRequestIds = getUserRequestIds();
+        
+        // Filter requests created by this browser
+        const userRequests = allRequests.filter(r => userRequestIds.includes(r.id));
+        
+        dashboardList.innerHTML = '';
+
+        if (userRequests.length === 0) {
+          dashboardList.innerHTML = `
+            <div class="empty-feed" style="background: none; border: none; padding: 2rem 0;">
+              <p style="color: var(--text-muted);">You have not shared any prayer requests from this device yet.</p>
+            </div>
+          `;
+          return;
+        }
+
+        userRequests.forEach(req => {
+          const item = document.createElement('div');
+          const isAnswered = req.status === 'answered';
+          item.className = `dashboard-item ${isAnswered ? 'answered-item' : ''}`;
+          
+          const statusLabel = isAnswered ? 'Answered' : 'Active';
+          const statusClass = isAnswered ? 'answered' : 'active';
+          
+          item.innerHTML = `
+            <div class="dash-top">
+              <div class="dash-meta">
+                <span class="card-tag">${req.category}</span>
+                <span class="dash-status ${statusClass}">${statusLabel}</span>
+              </div>
+              <span class="card-time">${formatRelativeTime(req.timestamp)}</span>
+            </div>
+            <div class="dash-body" title="${req.text}">${req.text}</div>
+            
+            ${isAnswered ? `
+              <div class="answered-story" style="font-size: 0.82rem; margin-bottom: 0.5rem;">
+                <strong>Praise Report:</strong> "${req.answeredText}"
+              </div>
+            ` : ''}
+
+            <div class="dash-bottom">
+              <span class="dash-stats">Supported by <strong>${req.prayersCount}</strong> prayers</span>
+              <div class="dash-actions">
+                <button class="btn-secondary view-feed-btn" data-id="${req.id}">View on Wall</button>
+                ${!isAnswered ? `<button class="btn-gold-action answer-btn" data-id="${req.id}">Mark as Answered</button>` : ''}
+              </div>
+            </div>
+          `;
+
+          // Dashboard Action - View on wall
+          item.querySelector('.view-feed-btn').addEventListener('click', () => {
+            window.location.href = `reader.html?highlight=${req.id}`;
+          });
+
+          // Dashboard Action - Answered Modal
+          const ansBtn = item.querySelector('.answer-btn');
+          if (ansBtn) {
+            ansBtn.addEventListener('click', () => {
+              openAnsweredModal(req.id);
+            });
+          }
+
+          dashboardList.appendChild(item);
+        });
+      }
+
+      // 5. Modal Handlers
+      function openAnsweredModal(requestId) {
+        praiseReqId.value = requestId;
+        praiseText.value = '';
+        praiseModal.classList.add('open');
+      }
+
+      function deleteRequesterRequest(requestId) {
+        // Optional delete function could go here
+      }
+
+      function closeAnsweredModal() {
+        praiseModal.classList.remove('open');
+      }
+
+      closeModelBtn.addEventListener('click', closeAnsweredModal);
+      cancelModalBtn.addEventListener('click', closeAnsweredModal);
+      
+      praiseModal.addEventListener('click', (e) => {
+        if (e.target === praiseModal) closeAnsweredModal();
+      });
+
+      praiseForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const reqId = praiseReqId.value;
+        const text = praiseText.value;
+
+        const success = markRequestAsAnswered(reqId, text);
+        if (success) {
+          closeAnsweredModal();
+          renderDashboard();
+        }
+      });
+
+      // 6. Settings Binder
+      function loadPreferences() {
+        const settings = getSettings();
+        
+        // Simulation toggles
+        simToggle.checked = settings.simulationEnabled;
+        simSpeed.value = settings.simulationSpeed;
+        simSpeed.disabled = !settings.simulationEnabled;
+
+        // Browser notifications toggle
+        sysNotifToggle.checked = settings.browserNotificationsEnabled && checkNotificationPermission();
+      }
+
+      sysNotifToggle.addEventListener('change', (e) => {
+        const enabled = e.target.checked;
+        const settings = getSettings();
+
+        if (enabled) {
+          // Request browser notifications permission
+          requestNotificationPermission((granted) => {
+            sysNotifToggle.checked = granted;
+            if (!granted) {
+              alert('Notification permission was denied. Please update your browser site settings to enable notifications.');
+            }
+          });
+        } else {
+          settings.browserNotificationsEnabled = false;
+          saveSettings(settings);
+        }
+      });
+
+      simToggle.addEventListener('change', (e) => {
+        const settings = getSettings();
+        settings.simulationEnabled = e.target.checked;
+        simSpeed.disabled = !settings.simulationEnabled;
+        saveSettings(settings);
+      });
+
+      simSpeed.addEventListener('change', (e) => {
+        const settings = getSettings();
+        settings.simulationSpeed = e.target.value;
+        saveSettings(settings);
+      });
+
+      // Synchronize changes across multiple tabs or background triggers
+      window.addEventListener('pw-data-updated', () => {
+        renderDashboard();
+      });
+
+      window.addEventListener('pw-settings-changed', () => {
+        loadPreferences();
+      });
+
+      // 7. Init execution
+      renderDashboard();
+      loadPreferences();
+    });
+  </script>
+</body>
+</html>
